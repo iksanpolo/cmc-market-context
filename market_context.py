@@ -56,7 +56,7 @@ def fetch_json(path: str, key: str | None = None) -> dict:
             raise UpstreamError("CoinMarketCap rate limit reached; try again shortly") from exc
         raise UpstreamError(f"CoinMarketCap request failed (HTTP {code or 'network error'})") from exc
     status = payload.get("status", {})
-    if status.get("error_code", 0) != 0:
+    if str(status.get("error_code", 0)) != "0":
         raise UpstreamError(f"CoinMarketCap returned error code {status['error_code']}")
     if "data" not in payload:
         raise UpstreamError("CoinMarketCap response has no data")

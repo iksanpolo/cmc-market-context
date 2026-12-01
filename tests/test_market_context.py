@@ -57,6 +57,15 @@ class SnapshotTests(unittest.TestCase):
         with self.assertRaisesRegex(app.UpstreamError, "USD quote"):
             app.build_snapshot(data, NOW)
 
+    def test_api_accepts_string_zero_status(self):
+        payload = {"status": {"error_code": "0"}, "data": {"value": 42}}
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self, *args): return __import__("json").dumps(payload).encode()
+        with patch.object(app, "urlopen", return_value=Response()):
+            self.assertEqual(app.fetch_json("/v3/fear-and-greed/latest", "dummy"), payload)
+
     def test_cache_avoids_extra_upstream_calls(self):
         cache = app.SnapshotCache(ttl=60)
         data = fixture()
