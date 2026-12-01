@@ -1,0 +1,40 @@
+{
+  "captured_at_utc": "2026-12-01T08:14:11.577039+00:00",
+  "note": "Selected fields from three real keyed CMC API responses; values are a historical snapshot.",
+  "responses": {
+    "listings": {
+      "endpoint": "/v3/cryptocurrency/listings/latest?start=1&limit=10&convert=USD",
+      "status": {
+        "error_code": "0",
+        "timestamp": "2026-12-01T08:14:09.565Z"
+      },
+      "first_asset": {
+        "name": "Bitcoin",
+        "symbol": "BTC",
+        "cmc_rank": 1,
+        "price_usd": 60551.22654070956,
+        "last_updated": "2026-12-01T08:14:03.017Z"
+      }
+    },
+    "global": {
+      "endpoint": "/v1/global-metrics/quotes/latest?convert=USD",
+      "status": {
+        "error_code": 0,
+        "timestamp": "2026-12-01T08:14:10.594Z"
+      },
+      "btc_dominance": 58.61059696222,
+      "total_market_cap_usd": 2078629612716.6936,
+      "last_updated": "2026-12-01T08:12:59.999Z"
+    },
+    "sentiment": {
+      "endpoint": "/v3/fear-and-greed/latest",
+      "status": {
+        "error_code": "0",
+        "timestamp": "2026-12-01T08:14:11.450Z"
+      },
+      "value": 11,
+      "value_classification": "Extreme fear",
+      "update_time": "2026-12-01T08:08:10.021Z"
+    }
+  }
+}

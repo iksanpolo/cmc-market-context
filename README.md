@@ -27,13 +27,17 @@ The server calls `https://pro-api.coinmarketcap.com` with `X-CMC_PRO_API_KEY` wh
 
 The browser uses `/api/snapshot`, a small JSON object with only fields used on screen. It never receives the API key. The app binds to localhost by default; it is a local demo, not a hosted public service.
 
+### Real API call and response
+
+`fetch_json()` in [`market_context.py`](market_context.py) sends the actual requests. [`demo/response-sample.json`](demo/response-sample.json) contains selected response fields captured from all three keyed endpoints on **2026-12-01 08:14 UTC**. Each returned `error_code` zero; the sample is historical market data, not a live feed. The file contains no API key or request headers. To generate a fresh sample locally, set your own `CMC_API_KEY` and run `python demo/capture_evidence.py`.
+
 ## Why this is useful
 
 A single headline can hide mixed market conditions. Market Context shows what happened across the top ten, alongside a broad market measure and a separate sentiment measure. All calculations are simple and inspectable: breadth is the count of top-ten assets whose reported 24h price change is greater than zero. The cards are descriptive, not causal analysis.
 
 ## Checks and limitations
 
-`python -m unittest discover -s tests -v` covers the two quote JSON shapes, breadth calculation, stale data, malformed quotes, and cache behavior. The tests use fixtures; they do not prove the live service is always available. Live API calls should be checked separately when recording the demo.
+`python -m unittest discover -s tests -v` runs seven tests covering both quote JSON shapes, breadth calculation, stale data, malformed quotes, keyed status parsing, and cache behavior. The tests use fixtures; they do not prove the live service is always available. A separate keyed run produced the response sample above and the dashboard recording.
 
 The three endpoints can update at different times. The displayed values are a combined snapshot, not an atomic market tick. CoinMarketCap API rate limits and plan access may change; the app shows an error when an upstream call fails and waits 30 seconds before retrying. No financial advice is provided.
 
@@ -43,4 +47,4 @@ The Keyless Public API made it possible to prototype with real market data witho
 
 ## Hackathon
 
-Built for [Build with CMC: API Hackathon (Plushie)](https://dorahacks.io/hackathon/coinmarketcap-api-202611/detail), Data and Visualisation track. Final submission evidence (a real keyed call, demo video, and required X post) will be added only after they exist.
+Built for [Build with CMC: API Hackathon (Plushie)](https://dorahacks.io/hackathon/coinmarketcap-api-202611/detail), Data and Visualisation track. The keyed API response sample is linked above. The final demo video and required X post will be linked after they exist.
