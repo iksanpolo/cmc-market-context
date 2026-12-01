@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import threading
 import time
@@ -30,15 +31,26 @@ def _parse_time(value: str) -> datetime:
     if not isinstance(value, str):
         raise UpstreamError("API timestamp is missing")
     try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError as exc:
         raise UpstreamError("API timestamp is invalid") from exc
+    # CMC documents UTC timestamps; never let a naive value pick up the host time zone.
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
 
 
 def _number(value, label: str) -> float:
-    if isinstance(value, bool) or not isinstance(value, (float, int)):
+    if isinstance(value, bool) or not isinstance(value, (float, int)) or not math.isfinite(value):
         raise UpstreamError(f"API field {label} is missing or invalid")
     return float(value)
+
+
+def _source_age(now: datetime, oldest: datetime) -> int:
+    seconds = int((now - oldest).total_seconds())
+    if seconds < -60:
+        raise UpstreamError("CoinMarketCap source timestamp is in the future")
+    return max(0, seconds)
 
 
 def fetch_json(path: str, key: str | None = None) -> dict:
@@ -50,14 +62,18 @@ def fetch_json(path: str, key: str | None = None) -> dict:
     try:
         with urlopen(request, timeout=12) as response:
             payload = json.load(response)
-    except (HTTPError, URLError, TimeoutError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError) as exc:  # HTTPError/URLError/timeouts are OSError; bad JSON/headers are ValueError
         code = getattr(exc, "code", None)
         if code == 429:
             raise UpstreamError("CoinMarketCap rate limit reached; try again shortly") from exc
         raise UpstreamError(f"CoinMarketCap request failed (HTTP {code or 'network error'})") from exc
-    status = payload.get("status", {})
+    if not isinstance(payload, dict):
+        raise UpstreamError("CoinMarketCap response is not a JSON object")
+    status = payload.get("status") or {}
+    if not isinstance(status, dict):
+        raise UpstreamError("CoinMarketCap response status is invalid")
     if str(status.get("error_code", 0)) != "0":
-        raise UpstreamError(f"CoinMarketCap returned error code {status['error_code']}")
+        raise UpstreamError(f"CoinMarketCap returned error code {status.get('error_code')}")
     if "data" not in payload:
         raise UpstreamError("CoinMarketCap response has no data")
     return payload
@@ -99,10 +115,13 @@ def build_snapshot(responses: dict, now: datetime | None = None, mode: str = "ke
             "updated_at": stamp.isoformat(),
         })
     assets.sort(key=lambda a: a["rank"])
-    global_quote = global_data.get("quote", {}).get("USD", {})
+    global_quote = global_data.get("quote") if isinstance(global_data, dict) else None
+    global_quote = global_quote.get("USD") if isinstance(global_quote, dict) else None
+    if not isinstance(global_quote, dict):
+        raise UpstreamError("USD quote is missing from global metrics")
     timestamps.extend([_parse_time(global_data.get("last_updated")), _parse_time(sentiment.get("update_time"))])
     oldest = min(timestamps)
-    age = max(0, int((now - oldest).total_seconds()))
+    age = _source_age(now, oldest)
     winners = sum(a["change_24h_pct"] > 0 for a in assets)
     return {
         "generated_at": now.isoformat(),
@@ -137,20 +156,29 @@ class SnapshotCache:
         self.last_error = None
         self.retry_after = 0.0
 
-    def get(self) -> dict:
+    def get(self, now: datetime | None = None) -> dict:
         with self.lock:
+            now = now or datetime.now(timezone.utc)
             if self.cached is not None and time.monotonic() < self.expires:
+                # Keep freshness truthful while the data itself remains cached.
+                age = _source_age(now, _parse_time(self.cached["oldest_source_at"]))
+                self.cached["oldest_source_age_seconds"] = age
+                self.cached["stale"] = age > MAX_AGE_SECONDS
                 return self.cached
             if self.last_error is not None and time.monotonic() < self.retry_after:
                 raise UpstreamError(self.last_error)
-            key = os.getenv("CMC_API_KEY") or None
+            key = (os.getenv("CMC_API_KEY") or "").strip() or None
             try:
                 responses = {name: fetch_json(path, key) for name, path in PATHS.items()}
-                snapshot = build_snapshot(responses, mode="keyed" if key else "keyless")
-            except UpstreamError as exc:
+                snapshot = build_snapshot(responses, now=now, mode="keyed" if key else "keyless")
+            except Exception as exc:
+                # Shape surprises (KeyError/TypeError/AttributeError...) get the same cooldown
+                # as upstream errors, and their raw text never reaches the client.
+                if not isinstance(exc, UpstreamError):
+                    exc = UpstreamError("CoinMarketCap response had an unexpected shape")
                 self.last_error = str(exc)
                 self.retry_after = time.monotonic() + 30
-                raise
+                raise exc from None
             self.cached = snapshot
             self.expires = time.monotonic() + self.ttl
             self.last_error = None
@@ -162,15 +190,19 @@ CACHE = SnapshotCache()
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path == "/api/snapshot":
+        path = self.path.split("?", 1)[0]
+        if path == "/api/snapshot":
             try:
                 body = json.dumps(CACHE.get(), ensure_ascii=False).encode()
                 status = 200
-            except (UpstreamError, KeyError, TypeError, ValueError) as exc:
+            except UpstreamError as exc:
                 body = json.dumps({"error": str(exc)}).encode()
                 status = 502
+            except Exception:
+                body = json.dumps({"error": "Internal error while building snapshot"}).encode()
+                status = 502
             self._send(status, "application/json; charset=utf-8", body)
-        elif self.path in ("/", "/index.html"):
+        elif path in ("/", "/index.html"):
             self._send(200, "text/html; charset=utf-8", (ROOT / "web" / "index.html").read_bytes())
         else:
             self._send(404, "text/plain; charset=utf-8", b"Not found")

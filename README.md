@@ -11,7 +11,7 @@ python market_context.py
 # open http://127.0.0.1:8787
 ```
 
-With a personal CoinMarketCap API key, set `CMC_API_KEY` in the process environment before starting. The key stays server-side and is never sent to the browser. Without a key, the app uses CoinMarketCap's documented Keyless Public API so development and review still work.
+With a personal CoinMarketCap API key, set `CMC_API_KEY` in the process environment before starting. The key stays server-side and is never sent to the browser. The recorded demo and response sample used the participant's own keyed account. Without a key, the app uses CoinMarketCap's documented Keyless Public API for development and review, subject to its rate limits.
 
 ## API integration
 
@@ -33,17 +33,17 @@ The browser uses `/api/snapshot`, a small JSON object with only fields used on s
 
 ## Why this is useful
 
-A single headline can hide mixed market conditions. Market Context shows what happened across the top ten, alongside a broad market measure and a separate sentiment measure. All calculations are simple and inspectable: breadth is the count of top-ten assets whose reported 24h price change is greater than zero. The cards are descriptive, not causal analysis.
+A single headline can hide mixed market conditions: total market cap may rise even when few top-ten assets do. Market Context puts those measures together, alongside BTC dominance and sentiment. All calculations are simple and inspectable: breadth is the count of top-ten assets whose reported 24h price change is greater than zero. The cards are descriptive, not causal analysis.
 
 ## Checks and limitations
 
-`python -m unittest discover -s tests -v` runs seven tests covering both quote JSON shapes, breadth calculation, stale data, malformed quotes, keyed status parsing, and cache behavior. The tests use fixtures; they do not prove the live service is always available. A separate keyed run produced the response sample above and the dashboard recording.
+`python -m unittest discover -s tests -v` runs 15 tests covering quote JSON shapes, breadth calculation, stale and future timestamps, malformed data, keyed status parsing, key-safe errors, and cache behavior. The tests use fixtures; they do not prove the live service is always available. A separate keyed run produced the response sample above and the dashboard recording.
 
 The three endpoints can update at different times. The displayed values are a combined snapshot, not an atomic market tick. CoinMarketCap API rate limits and plan access may change; the app shows an error when an upstream call fails and waits 30 seconds before retrying. No financial advice is provided.
 
 ## API feedback
 
-The Keyless Public API made it possible to prototype with real market data without creating an account. One integration detail that needed explicit handling: the listings endpoint has returned a `quote` array in Keyless mode, while keyed examples often show a currency-keyed object. The app accepts both and validates that a USD quote exists before displaying a number.
+The Keyless Public API made it possible to prototype with real market data without creating an account, but calls from a shared server IP quickly hit HTTP 429 during testing. The keyed path was more reliable for the demo. One integration detail that needed explicit handling: the v3 listings endpoint returned a `quote` array in both our keyed and keyless runs, while some examples use a currency-keyed object. The app accepts both and validates that a USD quote exists before displaying a number. The three endpoints update on different schedules, so the UI shows the oldest source time.
 
 ## Hackathon
 

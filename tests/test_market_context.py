@@ -51,6 +51,23 @@ class SnapshotTests(unittest.TestCase):
         self.assertTrue(snapshot["stale"])
         self.assertEqual(snapshot["oldest_source_age_seconds"], 31 * 60)
 
+    def test_cache_recomputes_staleness_without_new_api_calls(self):
+        cache = app.SnapshotCache(ttl=3600)
+        data = fixture(age_minutes=5)
+        lookup = {path: data[name] for name, path in app.PATHS.items()}
+        with patch.object(app, "fetch_json", side_effect=lambda path, key=None: lookup[path]) as fetch:
+            first = cache.get(now=NOW)
+            later = cache.get(now=NOW + timedelta(minutes=26))
+        self.assertIs(first, later)
+        self.assertTrue(later["stale"])
+        self.assertEqual(later["oldest_source_age_seconds"], 31 * 60)
+        self.assertEqual(fetch.call_count, 3)
+
+    def test_future_source_time_is_rejected(self):
+        data = fixture(age_minutes=-120)
+        with self.assertRaisesRegex(app.UpstreamError, "future"):
+            app.build_snapshot(data, NOW)
+
     def test_missing_quote_is_rejected(self):
         data = fixture()
         data["listings"]["data"][0]["quote"] = []
@@ -84,6 +101,49 @@ class SnapshotTests(unittest.TestCase):
             with self.assertRaisesRegex(app.UpstreamError, "rate limit"):
                 cache.get()
         self.assertEqual(fetch.call_count, 1)
+
+    def test_parse_errors_also_cool_down_and_hide_raw_text(self):
+        cache = app.SnapshotCache()
+        data = fixture()
+        data["listings"]["data"][0]["cmc_rank"] = None
+        lookup = {path: data[name] for name, path in app.PATHS.items()}
+        with patch.object(app, "fetch_json", side_effect=lambda path, key=None: lookup[path]) as fetch:
+            for _ in range(3):
+                with self.assertRaisesRegex(app.UpstreamError, "unexpected shape"):
+                    cache.get()
+        self.assertEqual(fetch.call_count, 3)  # one attempt, then cooldown
+
+    def test_global_quote_wrong_shape_is_upstream_error(self):
+        data = fixture()
+        data["global"]["data"]["quote"] = []
+        with self.assertRaisesRegex(app.UpstreamError, "global metrics"):
+            app.build_snapshot(data, NOW)
+
+    def test_non_finite_number_is_rejected(self):
+        data = fixture()
+        data["global"]["data"]["btc_dominance"] = float("nan")
+        with self.assertRaisesRegex(app.UpstreamError, "BTC dominance"):
+            app.build_snapshot(data, NOW)
+
+    def test_naive_timestamp_is_treated_as_utc(self):
+        self.assertEqual(app._parse_time("2026-12-01T08:00:00"), NOW)
+
+    def test_key_is_stripped_and_never_echoed(self):
+        seen = {}
+        def fake(path, key=None):
+            seen["key"] = key
+            raise ValueError(f"Invalid header value {key!r}")
+        with patch.dict(app.os.environ, {"CMC_API_KEY": "SECRET123\r\n"}), \
+             patch.object(app, "fetch_json", side_effect=fake):
+            with self.assertRaises(app.UpstreamError) as ctx:
+                app.SnapshotCache().get()
+        self.assertEqual(seen["key"], "SECRET123")
+        self.assertNotIn("SECRET", str(ctx.exception))
+
+    def test_socket_errors_are_wrapped(self):
+        with patch.object(app, "urlopen", side_effect=ConnectionResetError("reset")):
+            with self.assertRaisesRegex(app.UpstreamError, "network error"):
+                app.fetch_json("/v3/fear-and-greed/latest")
 
 
 if __name__ == "__main__":
