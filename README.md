@@ -47,4 +47,4 @@ The Keyless Public API made it possible to prototype with real market data witho
 
 ## Hackathon
 
-Built for [Build with CMC: API Hackathon (Plushie)](https://dorahacks.io/hackathon/coinmarketcap-api-202611/detail), Data and Visualisation track. The keyed API response sample is linked above. The final demo video and required X post will be linked after they exist.
+Built for [Build with CMC: API Hackathon (Plushie)](https://dorahacks.io/hackathon/coinmarketcap-api-202611/detail), Data and Visualisation track. The keyed API response sample is linked above. The [59-second demo video](demo/market-context-demo.mp4) combines a real keyed dashboard recording with labeled explanatory graphics. It shows one snapshot, not a series of refreshes. The required X post will be linked after it exists.
