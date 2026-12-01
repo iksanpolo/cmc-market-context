@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market Context — CMC data, plain evidence</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080d17;--panel:#111b2b;--line:#27354a;--text:#edf3fc;--muted:#9eacc1;--blue:#6ab9ff;--green:#54d9b2;--red:#ff8b98}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -15%,#18365b 0,transparent 40%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+    .wrap{max-width:1180px;margin:auto;padding:28px 24px 64px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:48px}.brand{font-weight:800;letter-spacing:.03em}.brand b{color:var(--blue)}.tag{font-size:12px;padding:7px 11px;border:1px solid var(--line);border-radius:99px;color:var(--muted)}
+    .hero{display:grid;grid-template-columns:1.6fr 1fr;gap:30px;align-items:end;margin-bottom:26px}.eyebrow{color:var(--blue);text-transform:uppercase;font-size:13px;letter-spacing:.16em;font-weight:800}h1{font-size:clamp(36px,5.7vw,66px);line-height:1.08;letter-spacing:-.055em;margin:10px 0 14px}h1 span{color:var(--blue)}.lead{max-width:680px;color:var(--muted);font-size:17px;margin:0}.heroaside{border-left:2px solid var(--blue);padding:10px 18px;color:var(--muted);font-size:14px}.heroaside strong{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+    .status{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin-bottom:16px}.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 16px var(--green)}.dot.warn{background:#ffba6b;box-shadow:none}.button{margin-left:auto;background:#1d3552;border:1px solid #3d6a9b;color:var(--text);border-radius:8px;padding:7px 13px;cursor:pointer;font:inherit}.button:hover{background:#27466a}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 32px}.card,.panel{background:linear-gradient(145deg,#152237,#0e1726);border:1px solid var(--line);border-radius:16px}.card{min-height:174px;padding:22px}.label{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:750}.value{font-size:34px;line-height:1.2;letter-spacing:-.04em;font-weight:800;margin:17px 0 6px}.sub{font-size:13px;color:var(--muted)}.pos{color:var(--green)}.neg{color:var(--red)}
+    .panel{padding:24px}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}.sectionhead h2{margin:0;font-size:22px;letter-spacing:-.03em}.sectionhead small{color:var(--muted)}table{width:100%;border-collapse:collapse}th{text-align:right;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:11px;padding:12px 8px;border-bottom:1px solid var(--line)}td{text-align:right;padding:13px 8px;border-bottom:1px solid #203047;font-variant-numeric:tabular-nums}tr:last-child td{border:0}th:first-child,td:first-child{text-align:left}.coin{font-weight:700}.coin small{color:var(--muted);font-weight:400;margin-left:7px}.rank{display:inline-block;min-width:28px;color:var(--muted)}
+    .footergrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.panel h3{margin:0 0 10px}.panel p,.panel li{color:var(--muted);font-size:14px}.panel p{margin:8px 0}.panel ul{padding-left:20px;margin:8px 0}.panel a{color:var(--blue);word-break:break-all}.source{display:block;margin:7px 0}.error{padding:18px;border:1px solid var(--red);color:var(--red);border-radius:12px;margin-bottom:20px}.hidden{display:none}@media(max-width:800px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.footergrid{grid-template-columns:1fr}}@media(max-width:520px){.wrap{padding:18px 14px 40px}.grid{grid-template-columns:1fr}.heroaside{display:none}table{font-size:13px}th:nth-child(4),td:nth-child(4){display:none}.card{min-height:135px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header><div class="brand">MARKET <b>CONTEXT</b></div><div class="tag">Powered by CoinMarketCap API</div></header>
+    <div class="hero"><div><div class="eyebrow">A source-first snapshot</div><h1>See the market.<br><span>See the evidence.</span></h1><p class="lead">A clear view of broad market movement, sentiment, and the top ten assets. Every figure comes from a named CMC endpoint.</p></div><div class="heroaside"><strong>Built for clarity</strong>Three direct API calls. No hidden score, price forecast, or trading recommendation.</div></div>
+    <div id="error" class="error hidden"></div>
+    <div class="status"><span id="dot" class="dot"></span><span id="status">Loading live CMC data…</span><button class="button" id="refresh">Refresh</button></div>
+    <div class="grid">
+      <div class="card"><div class="label">Market capitalization</div><div id="marketCap" class="value">—</div><div id="capChange" class="sub">24h change</div></div>
+      <div class="card"><div class="label">BTC dominance</div><div id="dominance" class="value">—</div><div class="sub">Share of total market cap</div></div>
+      <div class="card"><div class="label">Fear &amp; Greed</div><div id="sentiment" class="value">—</div><div id="sentimentLabel" class="sub">CMC index</div></div>
+      <div class="card"><div class="label">Top-ten breadth</div><div id="breadth" class="value">—</div><div class="sub">Assets up over 24 hours</div></div>
+    </div>
+    <div class="panel"><div class="sectionhead"><h2>Top assets by market cap</h2><small>USD · ranked by CMC</small></div><table><thead><tr><th>Asset</th><th>Price</th><th>24h</th><th>24h volume</th><th>Market cap</th></tr></thead><tbody id="assets"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
+    <div class="footergrid"><div class="panel"><h3>What this says</h3><p>The cards describe one moment in the market. “Top-ten breadth” counts positive 24h price changes among the ten ranked assets shown above. It is not a buy or sell signal.</p><p id="freshness">Source timestamps are loading.</p></div><div class="panel"><h3>Direct sources</h3><div id="sources"></div><p>Figures can differ across endpoint update times. A stale timestamp is flagged rather than hidden.</p></div></div>
+  </div>
+  <script>
+    const $=id=>document.getElementById(id);
+    const compact=n=>new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(n);
+    const number=(n,d=2)=>new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
+    const signed=n=>(n>=0?'+':'')+number(n)+'%';
+    const put=(id,value)=>{$(id).textContent=value};
+    async function load(){
+      $('refresh').disabled=true;put('status','Loading live CMC data…');$('error').classList.add('hidden');
+      try{
+        const response=await fetch('/api/snapshot',{cache:'no-store'});const data=await response.json();
+        if(!response.ok)throw Error(data.error||'Data request failed');
+        const s=data.summary;put('marketCap','$'+compact(s.total_market_cap_usd));put('capChange',signed(s.total_market_cap_change_24h_pct)+' over 24h');$('capChange').className='sub '+(s.total_market_cap_change_24h_pct>=0?'pos':'neg');
+        put('dominance',number(s.btc_dominance_pct,1)+'%');put('sentiment',String(s.fear_greed));put('sentimentLabel',s.fear_greed_label);put('breadth',s.top10_positive_24h+' / '+s.top10_count);
+        $('assets').replaceChildren(...data.assets.map(a=>{const tr=document.createElement('tr');const cells=[`${a.rank}  ${a.name} (${a.symbol})`,'$'+number(a.price_usd,a.price_usd<1?4:2),signed(a.change_24h_pct),'$'+compact(a.volume_24h_usd),'$'+compact(a.market_cap_usd)];cells.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===0)td.className='coin';if(i===2)td.className=a.change_24h_pct>=0?'pos':'neg';tr.append(td)});return tr}));
+        $('sources').replaceChildren(...data.sources.map(s=>{const a=document.createElement('a');a.className='source';a.href=s.url;a.target='_blank';a.rel='noopener';a.textContent=s.path;return a}));
+        const oldest=new Date(data.oldest_source_at);put('freshness','Oldest source update: '+oldest.toLocaleString('en-GB',{timeZone:'UTC'})+' UTC. '+(data.stale?'Some data is older than 30 minutes.':'All source updates are within 30 minutes.'));
+        $('dot').classList.toggle('warn',data.stale);put('status',(data.stale?'Stale source · ':'Live snapshot · ')+(data.mode==='keyed'?'CMC Pro API':'CMC Keyless API')+' · fetched '+new Date(data.generated_at).toLocaleTimeString('en-GB',{timeZone:'UTC'})+' UTC');
+      }catch(err){$('dot').classList.add('warn');$('error').textContent=err.message;$('error').classList.remove('hidden');put('status','Could not load CMC data');}
+      finally{$('refresh').disabled=false}
+    }
+    $('refresh').addEventListener('click',load);load();
+  </script>
+</body>
+</html>
