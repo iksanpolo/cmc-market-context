@@ -1,18 +1,18 @@
-# Market Context — Voiceover Script (67.0s @ 30fps, 1920x1080)
+# Market Context — Voiceover Script (70.5s @ 30fps, 1920x1080)
 # Account / Author: R Ikhsan Nur Akbar
-# Note: Currently synthesized via Neural TTS (en-US-AndrewNeural). Replace cmc-vo-1..5.mp3 in dora-hacks/remotion-demo/public/ to use a human recording.
+# Generated via Monid.AI (heygen /text-to-speech, model heygen-voice-1-turbo, voice Lewis 80b17a1be1594e578b92c0ddf4a37fc8, total cost $0.004064)
 
-[00:00.0 - 00:14.0] cmc-vo-1.mp3 (13.13s)
+[00:00.0 - 00:15.5] cmc-vo-1.mp3 (14.61s, runId 01M8VP8Y08QCA5NQN6BBJ3YW9M)
 Market Context, by R Ikhsan Nur Akbar. A compact, source-first crypto dashboard built for the Build with CMC API Hackathon. It brings market breadth, dominance, and sentiment into one transparent view.
 
-[00:14.0 - 00:26.5] cmc-vo-2.mp3 (11.69s)
+[00:15.5 - 00:28.0] cmc-vo-2.mp3 (11.72s, runId 01M8VP9Q3G65GQFH1RK9XW757Z)
 Instead of hidden scores or price forecasts, Market Context queries three live CoinMarketCap endpoints directly: top-ten listings, global market metrics, and the Fear and Greed index.
 
-[00:26.5 - 00:42.0] cmc-vo-3.mp3 (14.59s)
+[00:28.0 - 00:44.5] cmc-vo-3.mp3 (15.69s, runId 01M8VPAF4KF72CTAJGEF7F7ZQ1)
 Here is the keyed dashboard run. Four cards summarize the moment: two point zero eight trillion dollar market cap, fifty-eight point six percent Bitcoin dominance, an Extreme Fear reading of eleven, and eight of the top ten assets up over twenty-four hours.
 
-[00:42.0 - 00:55.5] cmc-vo-4.mp3 (12.60s)
+[00:44.5 - 00:58.0] cmc-vo-4.mp3 (12.70s, runId 01M8VPB4GK2KF4Z59C7JP26D2C)
 Scrolling down reveals the top ten ranked assets alongside plain-language context and direct source links. If any endpoint timestamp is older than thirty minutes, the dashboard flags it instead of hiding stale data.
 
-[00:55.5 - 01:07.0] cmc-vo-5.mp3 (10.80s)
+[00:58.0 - 01:10.5] cmc-vo-5.mp3 (11.72s, runId 01M8VPBP29XJC7N9C63P6V5BQ8)
 Fifteen unit tests verify quote parsing, breadth math, and staleness checks, while keeping API keys strictly server-side. Market Context, by R Ikhsan Nur Akbar.
