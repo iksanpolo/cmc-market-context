@@ -1,18 +1,20 @@
-# Market Context — Voiceover Script (70.5s @ 30fps, 1920x1080)
+# Market Context V3 — Narration Script (Draft 64.0s @ 30fps, 1920x1080)
 # Account / Author: R Ikhsan Nur Akbar
-# Generated via Monid.AI (heygen /text-to-speech, model heygen-voice-1-turbo, voice Lewis 80b17a1be1594e578b92c0ddf4a37fc8, total cost $0.004064)
+# Live Keyed Snapshot: 02 Dec 2026, 16:08:43 UTC (oldest source 16:06:59 UTC, stale: false)
+# Monid.AI Voice Tool: heygen /text-to-speech | Model: heygen-voice-1-turbo ($0.004 / 1,000 chars) | Voice: Lewis (80b17a1be1594e578b92c0ddf4a37fc8)
+# Total Script Length: 1,061 characters -> Estimated Total Cost: $0.004244 USD
 
-[00:00.0 - 00:15.5] cmc-vo-1.mp3 (14.61s, runId 01M8VP8Y08QCA5NQN6BBJ3YW9M)
-Market Context, by R Ikhsan Nur Akbar. A compact, source-first crypto dashboard built for the Build with CMC API Hackathon. It brings market breadth, dominance, and sentiment into one transparent view.
+[Scene 1 | 00:00.0 - 00:12.0 | 199 chars]
+Market Context, by R Ikhsan Nur Akbar. Built for the Build with CMC API Hackathon, it turns three live CoinMarketCap endpoints into one transparent market snapshot, with zero hidden scores or trade advice.
 
-[00:15.5 - 00:28.0] cmc-vo-2.mp3 (11.72s, runId 01M8VP9Q3G65GQFH1RK9XW757Z)
-Instead of hidden scores or price forecasts, Market Context queries three live CoinMarketCap endpoints directly: top-ten listings, global market metrics, and the Fear and Greed index.
+[Scene 2 | 00:12.0 - 00:24.0 | 205 chars]
+Instead of opaque rankings, the Python server queries top-ten listings, global market metrics, and the Fear and Greed index directly, keeping the API key server-side and serving only selected snapshot fields.
 
-[00:28.0 - 00:44.5] cmc-vo-3.mp3 (15.69s, runId 01M8VPAF4KF72CTAJGEF7F7ZQ1)
-Here is the keyed dashboard run. Four cards summarize the moment: two point zero eight trillion dollar market cap, fifty-eight point six percent Bitcoin dominance, an Extreme Fear reading of eleven, and eight of the top ten assets up over twenty-four hours.
+[Scene 3 | 00:24.0 - 00:39.0 | 289 chars]
+In this keyed run from December 2 at 16:08 UTC, four cards summarize the market: two point zero five trillion dollar market cap, down one point nine percent; fifty-eight point five percent Bitcoin dominance; Extreme Fear at eleven; and only one of the top ten assets up over twenty-four hours.
 
-[00:44.5 - 00:58.0] cmc-vo-4.mp3 (12.70s, runId 01M8VPB4GK2KF4Z59C7JP26D2C)
-Scrolling down reveals the top ten ranked assets alongside plain-language context and direct source links. If any endpoint timestamp is older than thirty minutes, the dashboard flags it instead of hiding stale data.
+[Scene 4 | 00:39.0 - 00:53.0 | 210 chars]
+Scrolling down shows the top ten ranked assets alongside plain-language context and direct endpoint links. If any source timestamp is over thirty minutes old, the interface flags it as stale rather than hiding it.
 
-[00:58.0 - 01:10.5] cmc-vo-5.mp3 (11.72s, runId 01M8VPBP29XJC7N9C63P6V5BQ8)
-Fifteen unit tests verify quote parsing, breadth math, and staleness checks, while keeping API keys strictly server-side. Market Context, by R Ikhsan Nur Akbar.
+[Scene 5 | 00:53.0 - 01:04.0 | 158 chars]
+Fifteen unit tests verify quote parsing, breadth math, and staleness checks, with Keyless Public API fallback built in. Market Context, by R Ikhsan Nur Akbar.
